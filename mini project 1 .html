@@ -1,0 +1,327 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>WORD COUNTER | SECURE ENGINE</title>
+    <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;600;800&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            --primary: #3b82f6;
+            --secondary: #8b5cf6;
+            --accent: #00f2fe;
+            --bg-dark: #0f172a;
+            --text-main: #f8fafc;
+            --glass: rgba(255, 255, 255, 0.05);
+            --glass-border: rgba(255, 255, 255, 0.12);
+            --error: #ef4444;
+        }
+
+        * { box-sizing: border-box; }
+
+        body {
+            font-family: 'Outfit', sans-serif;
+            background-color: var(--bg-dark);
+            min-height: 100vh;
+            margin: 0;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            color: var(--text-main);
+            overflow-x: hidden;
+            position: relative;
+            padding: 20px;
+        }
+
+        body::before {
+            content: "";
+            position: fixed;
+            top: 0; left: 0;
+            width: 100%; height: 100%;
+            background: radial-gradient(circle at 20% 30%, rgba(59, 130, 246, 0.15) 0%, transparent 40%),
+                        radial-gradient(circle at 80% 70%, rgba(139, 92, 246, 0.15) 0%, transparent 40%);
+            z-index: -1;
+        }
+
+        .glass-card {
+            background: var(--glass);
+            backdrop-filter: blur(20px);
+            -webkit-backdrop-filter: blur(20px);
+            border: 1px solid var(--glass-border);
+            border-radius: 28px;
+            padding: 2.5rem;
+            box-shadow: 0 40px 100px -20px rgba(0, 0, 0, 0.7);
+            width: 100%;
+            max-width: 500px;
+            z-index: 10;
+        }
+
+        .analyzer-container { max-width: 950px; }
+        .hidden { display: none !important; }
+
+        h1 {
+            font-size: 2rem;
+            font-weight: 800;
+            background: linear-gradient(to right, #fff, #94a3b8);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            text-align: center;
+            margin-bottom: 0.5rem;
+        }
+
+        .input-group { margin-bottom: 1.2rem; }
+        label { font-size: 0.75rem; color: var(--primary); font-weight: 600; letter-spacing: 1px; margin-bottom: 8px; display: block; }
+
+        input, textarea {
+            width: 100%;
+            padding: 14px;
+            background: rgba(0, 0, 0, 0.3);
+            border: 1px solid var(--glass-border);
+            border-radius: 12px;
+            color: white;
+            font-size: 1rem;
+            font-family: inherit;
+        }
+
+        .btn {
+            width: 100%;
+            padding: 14px;
+            background: linear-gradient(135deg, var(--primary), var(--secondary));
+            color: white;
+            border: none;
+            border-radius: 12px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: 0.3s;
+        }
+
+        .btn:hover { transform: translateY(-2px); filter: brightness(1.1); }
+
+        .history-section {
+            margin-top: 2rem;
+            border-top: 1px solid var(--glass-border);
+            padding-top: 1.5rem;
+        }
+
+        .history-item {
+            background: rgba(255,255,255,0.03);
+            padding: 12px;
+            border-radius: 12px;
+            margin-bottom: 10px;
+            font-size: 0.85rem;
+            border: 1px solid var(--glass-border);
+            display: flex;
+            flex-direction: column;
+            gap: 4px;
+        }
+
+        .history-meta { display: flex; justify-content: space-between; color: #94a3b8; font-size: 0.75rem; }
+        .history-type { color: var(--accent); font-weight: 600; }
+
+        .stats-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(140px, 1fr));
+            gap: 12px;
+            margin-top: 15px;
+        }
+
+        .stat-box {
+            background: rgba(255, 255, 255, 0.03);
+            padding: 15px 5px;
+            border-radius: 15px;
+            text-align: center;
+            border: 1px solid var(--glass-border);
+        }
+
+        .stat-number { font-size: 20px; font-weight: 800; color: var(--accent); display: block; }
+        .stat-label { font-size: 9px; text-transform: uppercase; color: #64748b; letter-spacing: 1px; }
+
+        .toggle-link {
+            text-align: center;
+            font-size: 0.8rem;
+            margin-top: 15px;
+            color: #94a3b8;
+            cursor: pointer;
+            text-decoration: underline;
+        }
+
+        textarea { height: 160px; resize: none; margin-top: 10px; }
+    </style>
+</head>
+<body>
+
+    <div id="authView" class="glass-card">
+        <h1 id="authTitle">✍️ WORD COUNTER</h1>
+        <p id="authSubtitle" style="text-align: center; color: #94a3b8; margin-bottom: 20px;">Enter credentials to unlock processing</p>
+        
+        <form id="authForm">
+            <div class="input-group">
+                <label>IDENTIFIER</label>
+                <input type="text" id="username" placeholder="Username" required>
+            </div>
+            <div class="input-group">
+                <label>ACCESS KEY</label>
+                <input type="password" id="password" placeholder="••••••••" required>
+            </div>
+            <button type="submit" id="authBtn" class="btn">Initialize Engine</button>
+            <p id="errorMsg" style="color: var(--error); display:none; text-align:center; font-size:0.8rem; margin-top:10px;">Invalid credentials</p>
+        </form>
+        <div class="toggle-link" id="authToggle">New user? Create an account</div>
+    </div>
+
+    <div id="analyzerView" class="glass-card analyzer-container hidden">
+        <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 15px;">
+            <div>
+                <h2 style="margin:0; font-size: 1.2rem;">User: <span id="userDisplay" style="color: var(--accent);"></span></h2>
+                <div id="typeBadge" style="font-size: 11px; color: #94a3b8; margin-top: 4px;">SIGNATURE: <span id="textType">Waiting...</span></div>
+            </div>
+            <button class="btn" style="width:auto; padding:8px 15px; font-size:11px; background:rgba(239, 68, 68, 0.2); border: 1px solid var(--error); color: var(--error);" onclick="location.reload()">KILL SESSION</button>
+        </div>
+        
+        <textarea id="textInput" placeholder="Paste source text here for deep analysis..."></textarea>
+
+        <div class="stats-grid">
+            <div class="stat-box"><span class="stat-number" id="wordCount">0</span><span class="stat-label">Words</span></div>
+            <div class="stat-box"><span class="stat-number" id="charCount">0</span><span class="stat-label">Characters</span></div>
+            <div class="stat-box"><span class="stat-number" id="sentenceCount">0</span><span class="stat-label">Sentences</span></div>
+            <div class="stat-box"><span class="stat-number" id="readingTime">0s</span><span class="stat-label">Read Time</span></div>
+        </div>
+
+        <button class="btn" style="margin-top:20px; background: linear-gradient(135deg, #10b981, #059669);" onclick="saveEntry()">💾 ARCHIVE ANALYSIS</button>
+
+        <div class="history-section">
+            <h3 style="font-size: 0.9rem; margin-bottom: 15px; color: var(--primary); letter-spacing: 1px;">📜 SESSION LOGS (LAST 5)</h3>
+            <div id="historyLog">
+                </div>
+        </div>
+    </div>
+
+    <script>
+        let isLogin = true;
+        let currentUser = null;
+
+        const authToggle = document.getElementById('authToggle');
+        const authTitle = document.getElementById('authTitle');
+        const authBtn = document.getElementById('authBtn');
+        const authForm = document.getElementById('authForm');
+        const errorMsg = document.getElementById('errorMsg');
+
+        // Toggle Logic
+        authToggle.onclick = () => {
+            isLogin = !isLogin;
+            authTitle.innerText = isLogin ? "✍️ ENGINE LOGIN" : "🛡️ REGISTER USER";
+            authBtn.innerText = isLogin ? "Initialize Engine" : "Create Account";
+            authToggle.innerText = isLogin ? "New user? Create an account" : "Already have an account? Login";
+        };
+
+        // User Management
+        authForm.onsubmit = (e) => {
+            e.preventDefault();
+            const u = document.getElementById('username').value.toLowerCase();
+            const p = document.getElementById('password').value;
+            const users = JSON.parse(localStorage.getItem('users') || '{}');
+
+            if (isLogin) {
+                if (users[u] && users[u].password === p) {
+                    startSession(u);
+                } else {
+                    showError("Access Denied: Invalid Credentials");
+                }
+            } else {
+                if (users[u]) {
+                    showError("User already registered!");
+                } else {
+                    users[u] = { password: p, history: [] };
+                    localStorage.setItem('users', JSON.stringify(users));
+                    alert("Account Registered! Please login.");
+                    authToggle.click();
+                }
+            }
+        };
+
+        function showError(msg) {
+            errorMsg.innerText = msg;
+            errorMsg.style.display = "block";
+            setTimeout(() => errorMsg.style.display = "none", 3000);
+        }
+
+        function startSession(username) {
+            currentUser = username;
+            document.getElementById('userDisplay').innerText = username.toUpperCase();
+            document.getElementById('authView').classList.add('hidden');
+            document.getElementById('analyzerView').classList.remove('hidden');
+            loadHistory();
+        }
+
+        // Analysis and Source Detection
+        const textInput = document.getElementById('textInput');
+        textInput.oninput = () => {
+            const raw = textInput.value;
+            const clean = raw.trim();
+            
+            // Stats
+            const words = clean ? clean.split(/\s+/).length : 0;
+            const chars = raw.length;
+            const sentences = clean ? clean.split(/[.!?]+/).filter(s => s.trim().length > 0).length : 0;
+            
+            // Detection Logic
+            let type = "General / Plain Text";
+            if (raw.length > 0) {
+                if (/[{}<>/;\[\]]/.test(raw)) type = "Code / Technical";
+                else if (words > 15 && sentences > 1) type = "Academic / Formal";
+            }
+
+            document.getElementById('wordCount').innerText = words;
+            document.getElementById('charCount').innerText = chars;
+            document.getElementById('sentenceCount').innerText = sentences;
+            document.getElementById('readingTime').innerText = Math.ceil(words/180 * 60) + "s";
+            document.getElementById('textType').innerText = type;
+        };
+
+        // History Persistence
+        function saveEntry() {
+            const val = textInput.value.trim();
+            if(!val) return alert("Nothing to archive!");
+
+            const users = JSON.parse(localStorage.getItem('users'));
+            const entry = {
+                timestamp: new Date().toLocaleTimeString(),
+                words: document.getElementById('wordCount').innerText,
+                sentences: document.getElementById('sentenceCount').innerText,
+                type: document.getElementById('textType').innerText
+            };
+
+            users[currentUser].history.unshift(entry);
+            if(users[currentUser].history.length > 5) users[currentUser].history.pop();
+            
+            localStorage.setItem('users', JSON.stringify(users));
+            loadHistory();
+            alert("Entry saved to session log.");
+        }
+
+        function loadHistory() {
+            const users = JSON.parse(localStorage.getItem('users'));
+            const log = document.getElementById('historyLog');
+            log.innerHTML = "";
+            
+            if (users[currentUser].history.length === 0) {
+                log.innerHTML = '<p style="font-size: 12px; color: #64748b;">No previous activity found.</p>';
+                return;
+            }
+
+            users[currentUser].history.forEach(item => {
+                const div = document.createElement('div');
+                div.className = 'history-item';
+                div.innerHTML = `
+                    <div class="history-meta">
+                        <span>🕒 ${item.timestamp}</span>
+                        <span class="history-type">${item.type}</span>
+                    </div>
+                    <div><strong>${item.words}</strong> words & <strong>${item.sentences}</strong> sentences</div>
+                `;
+                log.appendChild(div);
+            });
+        }
+    </script>
+</body>
+</html>
